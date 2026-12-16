@@ -83,26 +83,36 @@ async function init(){
 function loginEkrani(){
   $('app').innerHTML = `<div class="card"><h2>Testga kirish</h2>
     <label>Sinfingiz</label>
-    <select id="sinf"><option value="">— tanlang —</option>
+    <select id="sinf" onchange="sinfTanlandi()"><option value="">— tanlang —</option>
       ${cfg.sinflar.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
-    <label>Ism va familiya</label>
-    <input id="ism" placeholder="Masalan: Ali Valiyev">
+    <label>Ismingizni ro'yxatdan tanlang</label>
+    <select id="ism"><option value="">— avval sinfni tanlang —</option></select>
     <button id="btn" onclick="boshla()">Testni boshlash</button>
     <div id="xato" class="err"></div></div>`;
 }
 
+// Sinf tanlanganda shu sinfning o'quvchilari ro'yxati chiqadi
+function sinfTanlandi(){
+  const s = $('sinf').value;
+  const list = (cfg.oquvchilar[s] || []).slice().sort((a,b)=>a.localeCompare(b,'uz'));
+  $('ism').innerHTML = list.length
+    ? '<option value="">— tanlang —</option>' + list.map(n=>`<option>${esc(n)}</option>`).join('')
+    : '<option value="">Bu sinfda o\'quvchilar ro\'yxati yo\'q</option>';
+}
+
 async function boshla(){
-  const sinf = $('sinf').value, ism = $('ism').value.trim(), x = $('xato');
-  if(!sinf || ism.length < 3){ x.textContent = "Sinf va ism-familiyani to'g'ri kiriting"; return; }
+  const sinf = $('sinf').value, ism = $('ism').value, x = $('xato');
+  if(!sinf || !ism){ x.textContent = "Sinf va ismingizni tanlang"; return; }
   $('btn').disabled = true;
   x.textContent = 'Tekshirilmoqda...';
   try{
     const r = await api({action:'start', sinf, ism});
     if(!r.ok){ x.textContent = r.xato; $('btn').disabled = false; return; }
     st = {
-      sinf, ism, vaqt: r.vaqt, idx: 0, javoblar: {}, yakun: false,
+      sinf, ism: r.ism, vaqt: r.vaqt, idx: 0, javoblar: {}, yakun: false,
       bloklar: r.bloklar.map(b => ({
         fan: b.fan,
+        // Har bir o'quvchi uchun savollar va variantlar alohida, tasodifiy tartibda
         savollar: shuffle(b.savollar).map(q => ({id:q.id, s:q.s, v:shuffle(q.v)}))
       }))
     };
@@ -113,7 +123,7 @@ async function boshla(){
   }
 }
 
-// Javoblarni yig'ish (bitta marta, delegatsiya orqali)
+// Javoblarni yig'ish (delegatsiya orqali)
 document.addEventListener('change', e => {
   if(st && e.target.matches('input[type=radio]')){
     st.javoblar[e.target.dataset.id] = e.target.value;
