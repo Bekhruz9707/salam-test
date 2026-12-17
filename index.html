@@ -17,14 +17,12 @@ h2{margin:0 0 10px;color:var(--blue)}
 label{display:block;font-weight:600;margin:14px 0 6px;color:var(--blue)}
 input,select{width:100%;padding:12px;font-size:16px;border:1px solid #cdd5e4;border-radius:10px;background:#fff}
 input:focus,select:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+input.kod{letter-spacing:4px;font-size:20px;text-align:center;font-family:monospace}
 button{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:600;cursor:pointer;width:100%;margin-top:10px}
 button:hover{background:#173671}
 button:disabled{background:#9aa6bf;cursor:not-allowed}
 button.org{background:var(--orange)} button.org:hover{background:#e07a1c}
-.progress{display:flex;gap:8px;margin:8px 0 18px}
-.step{flex:1;height:8px;border-radius:8px;background:#dfe5f1}
-.step.done{background:var(--blue)}
-.step.now{background:var(--orange)}
+.info-box{background:#f2f5fb;border-left:4px solid var(--blue);padding:10px 12px;border-radius:8px;margin-top:10px;font-size:15px}
 .fan-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .fan-head h2{margin:0}
 .timer{background:#fff4e8;color:#b45309;font-weight:700;padding:6px 14px;border-radius:999px}
@@ -35,7 +33,6 @@ button.org{background:var(--orange)} button.org:hover{background:#e07a1c}
 .opt:has(input:checked){border-color:var(--orange);background:#fff7ef}
 .muted{color:var(--muted);font-size:14px}
 .err{color:#b91c1c;margin-top:10px;font-size:15px}
-.row{display:flex;justify-content:space-between;font-weight:600;margin-top:16px}
 .bar{height:12px;background:#e6ebf5;border-radius:999px;overflow:hidden;margin:6px 0}
 .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#4f7fd1)}
 .total{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-radius:14px;padding:22px;text-align:center;margin-top:22px}
@@ -62,6 +59,9 @@ async function api(d){
   const r = await fetch(API_URL, {method:'POST', body: JSON.stringify(d)});
   return r.json();
 }
+async function yuklash(){
+  return (await fetch(API_URL)).json();
+}
 function shuffle(a){
   const b = [...a];
   for(let i=b.length-1;i>0;i--){
@@ -73,7 +73,7 @@ function shuffle(a){
 
 async function init(){
   try{
-    cfg = await (await fetch(API_URL)).json();
+    cfg = await yuklash();
     loginEkrani();
   }catch(e){
     $('app').innerHTML = '<div class="card">Server bilan aloqa yo\'q. Sahifa sozlamasini tekshiring.</div>';
@@ -85,83 +85,82 @@ function loginEkrani(){
     <label>Sinfingiz</label>
     <select id="sinf" onchange="sinfTanlandi()"><option value="">— tanlang —</option>
       ${cfg.sinflar.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
+    <div id="holat"></div>
     <label>Ismingizni ro'yxatdan tanlang</label>
-    <select id="ism"><option value="">— avval sinfni tanlang —</option></select>
-    <button id="btn" onclick="boshla()">Testni boshlash</button>
+    <select id="ism" disabled><option value="">— avval sinfni tanlang —</option></select>
+    <label>Shaxsiy kod (9 ta raqam)</label>
+    <input id="kod" class="kod" inputmode="numeric" maxlength="9" placeholder="• • • • • • • • •">
+    <button id="btn" onclick="boshla()" disabled>Testni boshlash</button>
     <div id="xato" class="err"></div></div>`;
 }
 
-// Sinf tanlanganda shu sinfning o'quvchilari ro'yxati chiqadi
-function sinfTanlandi(){
+// Sinf tanlanganda ochiq test va o'quvchilar ro'yxati yangilanadi
+async function sinfTanlandi(){
   const s = $('sinf').value;
-  const list = (cfg.oquvchilar[s] || []).slice().sort((a,b)=>a.localeCompare(b,'uz'));
-  $('ism').innerHTML = list.length
-    ? '<option value="">— tanlang —</option>' + list.map(n=>`<option>${esc(n)}</option>`).join('')
+  try{ cfg = await yuklash(); }catch(e){}
+  const ochiq = cfg.ochiq[s];
+  const roster = (cfg.oquvchilar[s] || []).slice().sort((a,b)=>a.localeCompare(b,'uz'));
+  $('ism').innerHTML = roster.length
+    ? '<option value="">— tanlang —</option>' + roster.map(n=>`<option>${esc(n)}</option>`).join('')
     : '<option value="">Bu sinfda o\'quvchilar ro\'yxati yo\'q</option>';
+  $('ism').disabled = !roster.length;
+  $('holat').innerHTML = !s ? '' : ochiq
+    ? `<div class="info-box"><b>${esc(ochiq.fan)}</b> · ${esc(ochiq.nom)}<br>${ochiq.n} ta savol · ${ochiq.vaqt} daqiqa</div>`
+    : `<div class="info-box">Bu sinf uchun hozir ochiq test yo'q.</div>`;
+  $('btn').disabled = !ochiq;
 }
 
 async function boshla(){
-  const sinf = $('sinf').value, ism = $('ism').value, x = $('xato');
+  const sinf = $('sinf').value, ism = $('ism').value, kod = $('kod').value.trim(), x = $('xato');
   if(!sinf || !ism){ x.textContent = "Sinf va ismingizni tanlang"; return; }
+  if(!/^\d{9}$/.test(kod)){ x.textContent = "Kod 9 ta raqamdan iborat bo'lishi kerak"; return; }
   $('btn').disabled = true;
   x.textContent = 'Tekshirilmoqda...';
   try{
-    const r = await api({action:'start', sinf, ism});
+    const r = await api({action:'start', sinf, ism, kod});
     if(!r.ok){ x.textContent = r.xato; $('btn').disabled = false; return; }
     st = {
-      sinf, ism: r.ism, vaqt: r.vaqt, idx: 0, javoblar: {}, yakun: false,
-      bloklar: r.bloklar.map(b => ({
-        fan: b.fan,
-        // Har bir o'quvchi uchun savollar va variantlar alohida, tasodifiy tartibda
-        savollar: shuffle(b.savollar).map(q => ({id:q.id, s:q.s, v:shuffle(q.v)}))
-      }))
+      sinf, kod, ism: r.ism, sid: r.sid, fan: r.fan, nom: r.nom, vaqt: r.vaqt,
+      javoblar: {}, yakun: false, boshlangan: Date.now(),
+      savollar: shuffle(r.savollar).map(q => ({id:q.id, s:q.s, v:shuffle(q.v)}))
     };
-    blokEkrani();
+    testEkrani();
+    tick();
+    timer = setInterval(tick, 1000);
   }catch(e){
     x.textContent = "Server bilan aloqa yo'q. Qayta urinib ko'ring.";
     $('btn').disabled = false;
   }
 }
 
-// Javoblarni yig'ish (delegatsiya orqali)
+// Javoblarni yig'ish
 document.addEventListener('change', e => {
   if(st && e.target.matches('input[type=radio]')){
     st.javoblar[e.target.dataset.id] = e.target.value;
   }
 });
 
-function blokEkrani(){
-  const b = st.bloklar[st.idx], n = st.bloklar.length, oxirgi = st.idx === n-1;
+function testEkrani(){
   $('app').innerHTML = `<div class="card">
     <div class="muted">${esc(st.sinf)} · ${esc(st.ism)}</div>
-    <div class="progress">${st.bloklar.map((x,i)=>
-      `<div class="step ${i<st.idx?'done':i===st.idx?'now':''}"></div>`).join('')}</div>
-    <div class="fan-head">
-      <h2>${esc(b.fan)} <span class="muted">(${st.idx+1} / ${n})</span></h2>
+    <div class="fan-head" style="margin-top:8px">
+      <h2>${esc(st.fan)}</h2>
       <div class="timer" id="timer"></div>
     </div>
-    <div class="muted">${b.savollar.length} ta savol</div>
-    ${b.savollar.map((q,i)=>`
+    <div class="muted">${esc(st.nom)} · ${st.savollar.length} ta savol</div>
+    ${st.savollar.map((q,i)=>`
       <div class="q">${i+1}. ${esc(q.s)}</div>
       ${q.v.map(o=>`<label class="opt"><input type="radio" name="q${esc(q.id)}" data-id="${esc(q.id)}" value="${esc(o)}">${esc(o)}</label>`).join('')}
     `).join('')}
-    <button class="${oxirgi?'org':''}" onclick="keyingi()">${oxirgi ? 'Testni yakunlash' : 'Keyingi fanga o\'tish →'}</button>
+    <button class="org" onclick="yakunla()">Testni yakunlash</button>
   </div>`;
-  timerBoshla();
-}
-
-function timerBoshla(){
-  clearInterval(timer);
-  st.fanBoshlangan = Date.now();
-  tick();
-  timer = setInterval(tick, 1000);
 }
 
 function tick(){
-  const qoldi = st.vaqt*60000 - (Date.now() - st.fanBoshlangan);
+  const qoldi = st.vaqt*60000 - (Date.now() - st.boshlangan);
   if(qoldi <= 0){
     clearInterval(timer);
-    keyingi();
+    yakunla();
     return;
   }
   const el = $('timer');
@@ -171,26 +170,13 @@ function tick(){
   }
 }
 
-// Keyingi fanga o'tadi; oxirgi fanda testni yakunlaydi
-function keyingi(){
-  if(st.yakun) return;
-  clearInterval(timer);
-  if(st.idx < st.bloklar.length-1){
-    st.idx++;
-    blokEkrani();
-    return;
-  }
-  yakunla();
-}
-
 async function yakunla(){
   if(st.yakun) return;
   st.yakun = true;
   clearInterval(timer);
   $('app').innerHTML = `<div class="card"><h2>Natija hisoblanmoqda...</h2></div>`;
   try{
-    const r = await api({action:'submit', sinf:st.sinf, ism:st.ism,
-      vaqt: new Date().toLocaleString('uz-UZ'), javoblar: st.javoblar});
+    const r = await api({action:'submit', sinf:st.sinf, ism:st.ism, kod:st.kod, sid:st.sid, javoblar: st.javoblar});
     if(!r.ok){
       $('app').innerHTML = `<div class="card"><p class="err">${esc(r.xato)}</p></div>`;
       return;
@@ -205,10 +191,10 @@ function natijaEkrani(r){
   $('app').innerHTML = `<div class="card">
     <h2>Natijangiz</h2>
     <div class="muted">${esc(st.ism)} · ${esc(st.sinf)}</div>
-    ${r.fanlar.map(f=>`
-      <div class="row"><span>${esc(f.fan)}</span><span>${f.togri} / ${f.jami} — ${f.foiz}%</span></div>
-      <div class="bar"><span style="width:${f.foiz}%"></span></div>
-    `).join('')}
+    <div class="row" style="display:flex;justify-content:space-between;font-weight:600;margin-top:16px">
+      <span>${esc(r.fan)}</span><span>${r.togri} / ${r.jami} — ${r.foiz}%</span>
+    </div>
+    <div class="bar"><span style="width:${r.foiz}%"></span></div>
     <div class="total">
       <div>Umumiy natija</div>
       <div class="big">${r.foiz}%</div>
