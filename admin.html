@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O'qituvchi paneli</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<style>
+:root{--blue:#1f4689;--blue2:#2d5fb3;--orange:#f58b2c;--bg:#f2f5fb;--text:#1d2433;--muted:#6b7385;--line:#e2e7f1;--green:#15803d;--red:#dc2626}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login .card{width:100%;max-width:380px;text-align:center}
+.login img{height:64px;margin-bottom:14px}
+.card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 4px 16px rgba(31,70,137,.08);margin-bottom:16px}
+h2{margin:0 0 12px;color:var(--blue);font-size:20px}
+h3{margin:18px 0 8px;color:var(--blue2);font-size:16px}
+input,select,textarea{width:100%;padding:10px 12px;font-size:15px;border:1px solid #cdd5e4;border-radius:10px;background:#fff;margin:6px 0;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+button{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:600;cursor:pointer;margin:6px 4px 6px 0}
+button:hover{background:#173671}
+button.org{background:var(--orange)} button.org:hover{background:#e07a1c}
+button.danger{background:var(--red)} button.danger:hover{background:#b91c1c}
+button.sm{padding:5px 10px;font-size:13px}
+label{display:block;font-weight:600;color:var(--blue);margin-top:10px;font-size:14px}
+.pw{position:relative}
+.pw input{padding-right:46px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;color:var(--blue);padding:4px 8px;margin:0;font-size:18px}
+.eye:hover{background:#eef3fc}
+.layout{display:grid;grid-template-columns:200px 1fr 290px;gap:18px;min-height:100vh}
+.nav{background:var(--blue);color:#fff;padding:18px 12px;display:flex;flex-direction:column}
+.nav .logo{background:#fff;border-radius:12px;padding:10px;margin-bottom:18px;text-align:center}
+.nav .logo img{width:100%}
+.nb{display:block;width:100%;background:transparent;color:#dbe6ff;text-align:left;margin:2px 0;font-weight:500}
+.nb:hover{background:rgba(255,255,255,.12)}
+.nb.on{background:var(--orange);color:#fff}
+.nb.out{margin-top:auto;background:rgba(255,255,255,.08)}
+.content{padding:18px 0}
+.top{padding:18px 18px 18px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#eef3fc;color:var(--blue);padding:6px 10px;border-radius:999px;margin:4px;font-weight:600}
+.pill{padding:4px 12px;border-radius:999px;font-weight:700;font-size:13px;background:#eef3fc;color:var(--blue)}
+.pill.on{background:#dcfce7;color:var(--green)}
+.pill.off{background:#fee2e2;color:var(--red)}
+.hint{background:#fff4e8;border-left:4px solid var(--orange);padding:10px 12px;border-radius:8px;font-size:14px;margin:10px 0}
+.muted{color:var(--muted);font-size:14px}
+.q{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.q ol li.ok{color:var(--green);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--blue);color:#fff;text-align:left;padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:middle}
+tr:nth-child(even) td{background:#f7f9fd}
+tr.jami td{background:#fff4e8}
+td.c,th.c{text-align:center}
+.pc{font-weight:700;color:var(--blue)}
+.bar{height:8px;background:#e6ebf5;border-radius:99px;overflow:hidden;margin-top:3px}
+.bar span{display:block;height:100%;background:var(--blue)}
+.up{color:var(--green);font-weight:700}
+.down{color:var(--red);font-weight:700}
+.ok{color:var(--green)}
+.bad{color:var(--red)}
+.kod{font-family:monospace;font-size:16px;letter-spacing:1px;color:var(--blue)}
+.st-t{color:var(--green);font-weight:700}
+.st-b{color:var(--red);font-weight:700}
+.st-k{color:var(--muted)}
+.tf{margin-bottom:14px}
+.tf b{color:var(--blue)}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.rk{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.rk.r1{background:var(--orange)}
+.rk.r2{background:#8ea6cf}
+.rk.r3{background:#c58b5a}
+.pn{flex:1}
+.pp{font-weight:700;color:var(--blue)}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;padding:12px 22px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-weight:600;z-index:9999;transition:opacity .3s}
+.toast.err{background:var(--red)}
+.toast.out{opacity:0}
+@media (max-width:1000px){
+  .layout{grid-template-columns:1fr}
+  .nav{flex-direction:row;flex-wrap:wrap}
+  .nav .logo{width:100%}
+  .nb{width:auto}
+  .content,.top{padding:0 12px}
+  .top{padding-bottom:20px}
+  .row2,.row3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ===== SOZLAMA: Apps Script "Web app" manzili (test_dasturi.html bilan bir xil) =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbxeu0D-p_S8tiA-S41Y4a5r-jnJGlAKW7dzLosl3ZPbPL2EEBIBR2Idozz-okBA1jgrpw/exec';
+// ===================================================================================
+
+let parol = '', D = {}, tab = 'sessiyalar', TOPSINF = '', importItems = [];
+const F = {sinf:'', fan:'', natSinf:'', hSinf:'', hIsm:'', oqSinf:'', sSinf:'', sess:'', toplam:''};
+const NAV = [
+  ['sessiyalar','Sessiyalar'], ['sinflar','Sinflar'], ['oquvchilar',"O'quvchilar"],
+  ['fanlar','Fanlar'], ['savollar','Savollar'], ['natijalar','Natijalar'], ['hisobot','Hisobot'],
+  ['oqituvchilar',"O'qituvchilar"]
+];
+const OY = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const str = x => String(x == null ? '' : x).trim();
+const norm = x => str(x).replace(/\s+/g,' ').toLowerCase();
+const LOGO = new URL('logo.png', location.href).href;
+
+async function api(d){
+  d.parol = parol;
+  const r = await fetch(API_URL, {method:'POST', body: JSON.stringify(d)});
+  return r.json();
+}
+
+function toast(msg, tur){
+  const t = document.createElement('div');
+  t.className = 'toast ' + (tur || '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 2200);
+}
+
+function opts(list, sel, bosh){
+  return `<option value="">${bosh}</option>` + list.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+}
+
+// ---------- Kirish ----------
+function parolKorsat(){
+  const p = $('p');
+  p.type = p.type === 'password' ? 'text' : 'password';
+  $('eye').textContent = p.type === 'password' ? '👁' : '🙈';
+}
+
+function kirish(){
+  $('app').innerHTML = `<div class="login"><div class="card">
+    <img src="${LOGO}" alt="Salam International School">
+    <h2>O'qituvchi paneli</h2>
+    <div class="pw">
+      <input id="p" type="password" placeholder="Parol" onkeydown="if(event.key==='Enter')kir()">
+      <button type="button" id="eye" class="eye" onclick="parolKorsat()" title="Parolni ko'rsatish">👁</button>
+    </div>
+    <button class="org" onclick="kir()">Kirish</button>
+    <div id="x" class="muted"></div></div></div>`;
+}
+
+async function kir(){
+  await giris($('p').value);
+}
+
+// Parol sessionStorage'da saqlanadi: sahifa yangilanganda qayta so'ralmaydi, oynani yopganda esa yo'qoladi
+async function giris(p){
+  parol = p;
+  try{
+    const r = await api({action:'admin'});
+    if(!r.ok){
+      sessionStorage.removeItem('ap');
+      if($('x')) $('x').innerHTML = `<span class="bad">${esc(r.xato)}</span>`;
+      else kirish();
+      return;
+    }
+    sessionStorage.setItem('ap', p);
+    D = r;
+    render();
+  }catch(e){
+    if($('x')) $('x').textContent = "Server bilan aloqa yo'q";
+    else kirish();
+  }
+}
+
+function init(){
+  tab = sessionStorage.getItem('at') || 'sessiyalar';
+  const saqlangan = sessionStorage.getItem('ap');
+  if(saqlangan) giris(saqlangan);
+  else kirish();
+}
+
+async function yangila(){
+  try{
+    const r = await api({action:'admin'});
+    if(r.ok){ D = r; render(); } else toast(r.xato, 'err');
+  }catch(e){ toast("Server bilan aloqa yo'q", 'err'); }
+}
+
+async function amal(d){
+  try{
+    const r = await api(d);
+    if(!r.ok){ toast(r.xato, 'err'); return; }
+    toast('Saqlandi ✓');
+    await yangila();
+  }catch(e){ toast("Server bilan aloqa yo'q", 'err'); }
+}
+
+function go(k){ tab = k; sessionStorage.setItem('at', k); render(); }
+function chiqish(){ sessionStorage.clear(); location.reload(); }
+
+// ---------- Asosiy ko'rinish ----------
+function render(){
+  $('app').innerHTML = `<div class="layout">
+    <aside class="nav">
+      <div class="logo"><img src="${LOGO}" alt="Salam International School"></div>
+      ${NAV.map(([k,n])=>`<button class="nb ${tab===k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')}
+      <button class="nb out" onclick="chiqish()">Chiqish</button>
+    </aside>
+    <section class="content">${bo()}</section>
+    <aside class="top">${topHtml()}</aside>
+  </div>`;
+}
+
+function bo(){
+  if(tab === 'sessiyalar') return sessiyalarTab();
+  if(tab === 'sinflar') return sinflarTab();
+  if(tab === 'oquvchilar') return oquvchilarTab();
+  if(tab === 'fanlar') return fanlarTab();
+  if(tab === 'savollar') return savollarTab();
+  if(tab === 'natijalar') return natijalarTab();
+  if(tab === 'oqituvchilar') return oqituvchilarTab();
+  return hisobotTab();
+}
+
+// ---------- Sessiyalar ----------
+function holatBelgi(s){
+  if(s.holat === 'ochiq') return '<span class="pill on">OCHIQ</span>';
+  if(s.holat === 'yopiq') return '<span class="pill off">YOPIQ</span>';
+  return '<span class="pill">TAYYOR</span>';
+}
+
+function poolSoni(id){ return D.savollar.filter(q=>q.toplam===id).length; }
+
+function sessiyalarTab(){
+  if(!D.toplamlar.length){
+    return `<div class="card"><h2>Sessiyalar</h2>
+      <div class="hint">Avval "Savollar" bo'limida to'plam yarating (masalan: 5-sinf · Matematika · Dekabr) va savollarni shu to'plamga kiriting.</div></div>`;
+  }
+  const list = D.sessiyalar.filter(s=>!F.sSinf || s.sinf===F.sSinf).sort((a,b)=>b.sana.localeCompare(a.sana));
+  return `
+  <div class="card"><h2>Yangi test (sessiya)</h2>
+    <label>Savollar to'plami</label>
+    <select id="ss-top">${D.toplamlar.map(t=>`<option value="${esc(t.id)}">${esc(t.nom)} · ${esc(t.sinf)} · ${esc(t.fan)} (${poolSoni(t.id)} savol)</option>`).join('')}</select>
+    <div class="row2">
+      <div><label>Nechta savol olinsin</label><input id="ss-n" type="number" min="1" placeholder="Bo'sh = hammasi"></div>
+      <div><label>Vaqt (daqiqa)</label><input id="ss-v" type="number" min="1" value="30"></div>
+    </div>
+    <button class="org" onclick="sessiyaQosh()">Sessiya yaratish</button>
+    <div class="muted">Har bir o'quvchiga shu to'plamdan savollar tasodifiy tanlanadi. Sessiya "tayyor" holatida turadi.</div>
+  </div>
+
+  <div class="card"><h2>Sessiyalar</h2>
+    <select onchange="F.sSinf=this.value;render()">${opts(D.sinflar, F.sSinf, 'Barcha sinflar')}</select>
+    <table style="margin-top:8px"><tr><th>Sana</th><th>Sinf</th><th>Fan</th><th>Test</th><th class="c">Savol</th><th class="c">Vaqt</th><th class="c">Holat</th><th class="c">Topshirdi</th><th>Amal</th></tr>
+    ${list.map(s=>{
+      const k = D.kodlar.filter(x=>x.sid===s.id);
+      const t = k.filter(x=>x.topshirdi).length;
+      let amal = '';
+      if(s.holat==='tayyor') amal = `<button class="sm org" onclick="ochish('${s.id}')">Ruxsat berish</button><button class="sm danger" onclick="sessiyaOchir('${s.id}')">O'chirish</button>`;
+      if(s.holat==='ochiq') amal = `<button class="sm" onclick="kodlarKo('${s.id}')">Kodlar</button><button class="sm danger" onclick="yopish('${s.id}')">Testni yopish</button>`;
+      if(s.holat==='yopiq') amal = `<button class="sm" onclick="kodlarKo('${s.id}')">Kodlar</button><button class="sm org" onclick="ochish('${s.id}')">Qayta ochish</button><button class="sm danger" onclick="sessiyaOchir('${s.id}')">O'chirish</button>`;
+      return `<tr><td>${esc(s.sana)}</td><td>${esc(s.sinf)}</td><td>${esc(s.fan)}</td><td>${esc(s.nom)}</td>
+        <td class="c">${s.n}</td><td class="c">${s.vaqt} daq</td><td class="c">${holatBelgi(s)}</td>
+        <td class="c">${k.length ? `${t}/${k.length}` : '—'}</td><td>${amal}</td></tr>`;
+    }).join('') || '<tr><td colspan="9" class="muted">Sessiya yo\'q</td></tr>'}
+    </table></div>
+  ${kodlarKarta()}`;
+}
+
+// Tanlangan sessiyaning kodlari: ism-familiya yonida kod
+function kodlarKarta(){
+  const s = D.sessiyalar.find(x=>x.id===F.sess);
+  if(!s) return '';
+  const k = D.kodlar.map((x,idx)=>Object.assign({idx}, x)).filter(x=>x.sid===s.id)
+    .sort((a,b)=>a.ism.localeCompare(b.ism,'uz'));
+  if(!k.length) return `<div class="card"><h2>Kodlar</h2><p class="muted">Bu sessiyada kodlar yo'q. Avval "Ruxsat berish" ni bosing.</p></div>`;
+  return `<div class="card"><h2>${esc(s.sinf)} · ${esc(s.fan)} · ${esc(s.nom)}</h2>
+    <div class="muted">Kodlarni chop etib, har bir o'quvchiga bering. Holat ustunida kim topshirganini ko'rasiz.</div>
+    <button class="org" onclick="kodlarChop('${s.id}')">Kodlar varag'ini chop etish</button>
+    <table><tr><th>№</th><th>Ism familiya</th><th class="c">Kod</th><th class="c">Holat</th><th>Amal</th></tr>
+    ${k.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.ism)}</td>
+      <td class="c"><span class="kod">${esc(x.kod)}</span></td>
+      <td class="c">${holatMatn(x)}</td>
+      <td>${x.topshirdi ? '' : `<button class="sm" onclick="kodYangila(${x.idx})">Kodni yangilash</button>`}</td></tr>`).join('')}
+    </table></div>`;
+}
+
+function holatMatn(x){
+  if(x.topshirdi) return '<span class="st-t">Topshirdi</span>';
+  if(x.bloklangan) return '<span class="st-b">Bloklangan</span>';
+  if(x.ishlatilgan) return '<span class="st-k">Boshlagan</span>';
+  return '<span class="st-k">Kutilmoqda</span>';
+}
+
+function kodlarChop(sid){
+  const s = D.sessiyalar.find(x=>x.id===sid);
+  const k = D.kodlar.filter(x=>x.sid===sid).sort((a,b)=>a.ism.localeCompare(b.ism,'uz'));
+  const w = window.open('', '_blank');
+  if(!w){ toast('Brauzer yangi oynaga ruxsat bermadi', 'err'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="uz"><head><meta charset="UTF-8"><title>Kodlar — ${esc(s.sinf)}</title>
+  <style>${PCSS}</style></head><body>
+  <div class="no-print"><button onclick="window.print()">Chop etish</button></div>
+  <header><img src="${LOGO}" alt=""><div><h1>Shaxsiy kodlar</h1><div class="muted">Salam International School</div></div></header>
+  <div class="info">
+    <div><b>Sinf:</b> ${esc(s.sinf)}</div><div><b>Fan:</b> ${esc(s.fan)}</div>
+    <div><b>Test:</b> ${esc(s.nom)}</div><div><b>Sana:</b> ${esc(s.sana)}</div>
+  </div>
+  <table><tr><th>№</th><th>Ism familiya</th><th>Shaxsiy kod</th><th>Imzo</th></tr>
+  ${k.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.ism)}</td><td class="kod">${esc(x.kod)}</td><td></td></tr>`).join('')}
+  </table>
+  <p class="muted">Kodni boshqalarga bermang. Test faqat shu kod bilan boshlanadi.</p>
+  </body></html>`);
+  w.document.close();
+}
+
+function sessiyaQosh(){
+  amal({action:'addSessiya', toplam: $('ss-top').value, n: $('ss-n').value, vaqt: $('ss-v').value});
+}
+
+function ochish(id){
+  F.sess = id;
+  amal({action:'openSessiya', id});
+}
+
+function yopish(id){
+  if(confirm("Testni yopasizmi? Yopilgandan keyin o'quvchilar kira olmaydi.")) amal({action:'closeSessiya', id});
+}
+
+function sessiyaOchir(id){
+  if(confirm("Bu sessiyani o'chirasizmi? Sessiya va kodlari o'chadi, lekin o'quvchilarning natijalari saqlanib qoladi.")) amal({action:'delSessiya', id});
+}
+
+function kodlarKo(id){
+  F.sess = id;
+  render();
+}
+
+function kodYangila(idx){
+  const x = D.kodlar[idx];
+  if(confirm(`"${x.ism}" uchun yangi kod yaratilsinmi? Eski kod ishlamay qoladi.`)){
+    amal({action:'regenKod', id: x.sid, ism: x.ism});
+  }
+}
+
+// ---------- Sinflar ----------
+function sinflarTab(){
+  return `<div class="card"><h2>Sinflar</h2>
+    <div class="hint">Sinf qo'shing, keyin "O'quvchilar" bo'limida shu sinfga o'quvchilar ro'yxatini kiriting.</div>
+    <div>${D.sinflar.map(c=>`<span class="chip">${esc(c)}
+      <button class="sm danger" style="margin:0;padding:2px 8px" onclick="delSinf('${esc(c)}')">×</button></span>`).join('') || '<p class="muted">Hali sinf yo\'q</p>'}</div>
+    <h3>Yangi sinf</h3>
+    <div class="row2"><input id="yangiSinf" placeholder="Masalan: 5-A"><button onclick="addSinf()">Sinf qo'shish</button></div>
+  </div>`;
+}
+function addSinf(){ amal({action:'addSinf', nom: $('yangiSinf').value.trim()}); }
+function delSinf(n){ if(confirm(`"${n}" sinfini o'chirasizmi?`)) amal({action:'delSinf', nom: n}); }
+
+// ---------- O'quvchilar ----------
+function oqSinf(){
+  if(!D.sinflar.includes(F.oqSinf)) F.oqSinf = D.sinflar[0] || '';
+  return F.oqSinf;
+}
+
+function oquvchilarTab(){
+  if(!D.sinflar.length) return `<div class="card"><h2>O'quvchilar</h2>
+    <div class="hint">Avval "Sinflar" bo'limida sinf yarating.</div></div>`;
+  const sinf = oqSinf();
+  const royxat = D.oquvchilar.map((o,idx)=>({o,idx})).filter(({o})=>o.sinf===sinf)
+    .sort((a,b)=>a.o.ism.localeCompare(b.o.ism,'uz'));
+  return `<div class="card"><h2>Sinf o'quvchilari</h2>
+    <div class="hint">Bu ro'yxat test paytida o'quvchilarga ko'rsatiladi. O'quvchi o'z ismini shu ro'yxatdan tanlaydi, shuning uchun ismni aniq kiriting.</div>
+    <label>Sinf</label>
+    <select onchange="F.oqSinf=this.value;render()">${opts(D.sinflar, sinf, '')}</select>
+    <label>Yangi o'quvchilar (har birini alohida qatorga yozing)</label>
+    <textarea id="oqlar" rows="6" placeholder="Ali Valiyev&#10;Dilnoza Karimova&#10;Sardor Rahimov"></textarea>
+    <button class="org" onclick="oquvchiQosh()">Ro'yxatga qo'shish</button>
+    <h3>Ro'yxatdagi o'quvchilar (${royxat.length})</h3>
+    ${royxat.map(({o,idx})=>`<div class="item" style="grid-template-columns:1fr auto">
+      <span>${esc(o.ism)}</span>
+      <button class="sm danger" onclick="oquvchiOchir(${idx})">O'chirish</button></div>`).join('') || '<p class="muted">Bu sinfda hali o\'quvchi yo\'q</p>'}
+  </div>`;
+}
+
+async function oquvchiQosh(){
+  const sinf = oqSinf();
+  const nomlar = $('oqlar').value.split('\n').map(x=>x.trim()).filter(x=>x);
+  if(!nomlar.length) return toast("Ism kiriting", 'err');
+  try{
+    const r = await api({action:'addOquvchilar', sinf, nomlar});
+    if(!r.ok) return toast(r.xato, 'err');
+    let msg = `${r.count} ta o'quvchi qo'shildi`;
+    if(r.otkazildi && r.otkazildi.length) msg += `. ${r.otkazildi.length} tasi allaqachon ro'yxatda bor edi`;
+    toast(msg);
+    await yangila();
+  }catch(e){ toast("Server bilan aloqa yo'q", 'err'); }
+}
+
+function oquvchiOchir(idx){
+  const o = D.oquvchilar[idx];
+  if(confirm(`"${o.ism}" ni ro'yxatdan o'chirasizmi?`)) amal({action:'delOquvchi', sinf:o.sinf, ism:o.ism});
+}
+
+// ---------- O'qituvchilar (faqat ko'rish huquqi) ----------
+function oqituvchilarTab(){
+  const royxat = (D.oqituvchilar || []);
+  return `<div class="card"><h2>O'qituvchilar</h2>
+    <div class="hint">Yangi o'qituvchi faqat ko'ra oladi: natijalar, sinflar va hisobotlar. Savol yaratish, o'quvchi qo'shish yoki biror narsani o'zgartirish imkoni yo'q.</div>
+    <h3>Yangi o'qituvchi</h3>
+    <div class="row3">
+      <input id="ot-ism" placeholder="Ism-familiya">
+      <input id="ot-login" placeholder="Login (lotin harf, raqam)">
+      <input id="ot-parol" placeholder="Parol (kamida 6 belgi)">
+    </div>
+    <button class="org" onclick="oqituvchiQosh()">O'qituvchi qo'shish</button>
+    <h3>Mavjud o'qituvchilar (${royxat.length})</h3>
+    ${royxat.map((o,i)=>`<div class="item" style="grid-template-columns:1fr auto auto">
+      <span><b>${esc(o.ism)}</b> <span class="muted">login: ${esc(o.login)}</span></span>
+      <button class="sm" onclick="parolYangila(${i})">Parolni yangilash</button>
+      <button class="sm danger" onclick="oqituvchiOchir(${i})">O'chirish</button></div>`).join('') || '<p class="muted">Hali o\'qituvchi yo\'q</p>'}
+  </div>`;
+}
+
+async function oqituvchiQosh(){
+  const ism = $('ot-ism').value.trim(), login = $('ot-login').value.trim(), tparol = $('ot-parol').value;
+  if(!ism || !login || !tparol) return toast("Ism, login va parolni kiriting", 'err');
+  try{
+    const r = await api({action:'addTeacher', ism, login, tparol});
+    if(!r.ok) return toast(r.xato, 'err');
+    toast(`O'qituvchi qo'shildi. Login: ${login}`);
+    await yangila();
+  }catch(e){ toast("Server bilan aloqa yo'q", 'err'); }
+}
+
+function oqituvchiOchir(i){
+  const o = D.oqituvchilar[i];
+  if(confirm(`"${o.ism}" ning kirish huquqini o'chirasizmi?`)) amal({action:'delTeacher', login: o.login});
+}
+
+async function parolYangila(i){
+  const o = D.oqituvchilar[i];
+  const tparol = prompt(`"${o.ism}" uchun yangi parol (kamida 6 belgi):`);
+  if(!tparol) return;
+  try{
+    const r = await api({action:'resetTeacher', login: o.login, tparol});
+    if(!r.ok) return toast(r.xato, 'err');
+    toast('Parol yangilandi ✓');
+  }catch(e){ toast("Server bilan aloqa yo'q", 'err'); }
+}
+
+// ---------- Fanlar ----------
+function fanlarTab(){
+  return `<div class="card"><h2>Fanlar</h2>
+    <div class="hint">Avval fan yarating, keyin "Savollar" bo'limida shu fanga savollar qo'shasiz.</div>
+    <div>${D.fanlar.map(f=>`<span class="chip">${esc(f)}
+      <button class="sm danger" style="margin:0;padding:2px 8px" onclick="delFan('${esc(f)}')">×</button></span>`).join('') || '<p class="muted">Hali fan yo\'q</p>'}</div>
+    <h3>Yangi fan</h3>
+    <div class="row2"><input id="yangiFan" placeholder="Masalan: Matematika"><button onclick="addFan()">Fan qo'shish</button></div>
+  </div>`;
+}
+function addFan(){ amal({action:'addFan', nom: $('yangiFan').value.trim()}); }
+function delFan(n){
+  if(confirm(`"${n}" fanini va uning savollarini o'chirasizmi?`)) amal({action:'delFan', nom: n});
+}
+
+// ---------- Savollar ----------
+function savollarTab(){
+  if(!D.fanlar.length || !D.sinflar.length){
+    return `<div class="card"><h2>Savollar</h2><div class="hint">Avval "Sinflar" va "Fanlar" bo'limida ma'lumot kiriting.</div></div>`;
+  }
+  const top = D.toplamlar.find(t=>t.id===F.toplam) || null;
+  const royxat = top ? D.savollar.filter(q=>q.toplam===top.id) : [];
+  const yetim = D.savollar.map((q,idx)=>({q,idx})).filter(({q})=>!q.toplam);
+  return `
+  <div class="card"><h2>Savollar to'plamlari</h2>
+    <div class="hint">Har bir to'plam bitta sinf va fan uchun. Masalan: "Dekabr" to'plami 5-sinf matematikasi uchun. Sessiya yaratishda shu to'plamlardan birini tanlaysiz.</div>
+    <div class="row3">
+      <select id="ts-sinf">${opts(D.sinflar, '', 'Sinfni tanlang')}</select>
+      <select id="ts-fan">${opts(D.fanlar, '', 'Fanni tanlang')}</select>
+    </div>
+    <input id="ts-nom" placeholder="To'plam nomi, masalan: Dekabr">
+    <button class="org" onclick="toplamQosh()">To'plam yaratish</button>
+    <h3>To'plamlar</h3>
+    ${D.toplamlar.map(t=>{
+      const soni = poolSoni(t.id);
+      const bor = D.sessiyalar.some(s=>s.toplam===t.id);
+      return `<div class="item" style="grid-template-columns:1fr auto auto">
+        <span><b>${esc(t.nom)}</b> <span class="muted">${esc(t.sinf)} · ${esc(t.fan)} · ${soni} savol</span></span>
+        <button class="sm ${t.id===F.toplam?'org':''}" onclick="toplamTanla('${esc(t.id)}')">${t.id===F.toplam?'Tanlangan':'Ochish'}</button>
+        ${(soni===0 && !bor) ? `<button class="sm danger" onclick="toplamOchir('${esc(t.id)}')">O'chirish</button>` : '<span></span>'}
+      </div>`;
+    }).join('') || '<p class="muted">Hali to\'plam yo\'q</p>'}
+  </div>
+  ${yetim.length ? `<div class="card"><h2>Biriktirilmagan savollar (${yetim.length})</h2>
+    <div class="hint">Eski usulda kiritilgan savollar. Ularni tegishli to'plamga ko'chiring, shunda sessiyada ishlatish mumkin bo'ladi.</div>
+    ${yetim.map(({q,idx})=>`<div class="q"><b>${esc(q.sinf)} · ${esc(q.fan)}</b><br>${esc(q.s)}
+      <div class="row2" style="margin-top:8px">
+        <select id="mv${idx}">${D.toplamlar.filter(t=>t.sinf===q.sinf && t.fan===q.fan).map(t=>`<option value="${esc(t.id)}">${esc(t.nom)}</option>`).join('') || '<option value="">Mos to\'plam yo\'q</option>'}</select>
+        <button class="sm" onclick="savolKochir(${idx})">Ko'chirish</button>
+      </div></div>`).join('')}
+  </div>` : ''}
+  ${top ? `
+  <div class="card"><h2>${esc(top.nom)} <span class="muted">· ${esc(top.sinf)} · ${esc(top.fan)}</span></h2>
+    <h3>Word fayldan import</h3>
+    <div class="hint" style="margin-top:0">Format: har bir savol raqam bilan boshlanadi (<b>1.</b>). Variantlar <b>A) B) C) D)</b>. To'g'ri javob "<b>Javob: B</b>" qatorida yoki variant oldiga <b>*</b> bilan: <b>*B) Toshkent</b></div>
+    <input type="file" accept=".docx" onchange="faylTanla(this)">
+    <div id="imp-natija" class="muted"></div>
+    <button class="org" onclick="importSaqla()">Import qilish</button>
+    <h3>Bitta savol qo'shish</h3>
+    <input id="m-s" placeholder="Savol matni">
+    ${[1,2,3,4].map(n=>`<input id="m-v${n}" placeholder="Variant ${n}${n>2?' (ixtiyoriy)':''}">`).join('')}
+    <label>To'g'ri javob raqami (1-4)</label>
+    <select id="m-t">${[1,2,3,4].map(n=>`<option value="${n}">${n}</option>`).join('')}</select>
+    <button onclick="addSavol()">Savolni qo'shish</button>
+    <h3>Savollar (${royxat.length})</h3>
+    ${royxat.map(q=>`<div class="q"><b>${esc(q.s)}</b>
+      <ol>${q.v.map((o,j)=>`<li${j+1===q.togri?' class="ok"':''}>${esc(o)}</li>`).join('')}</ol>
+      <button class="sm danger" onclick="delSavol('${esc(q.id)}')">O'chirish</button></div>`).join('') || '<p class="muted">Bu to\'plamda savol yo\'q</p>'}
+  </div>` : `<div class="card"><p class="muted">Savollarni ko'rish va kiritish uchun yuqoridagi to'plamlardan birini "Ochish" bilan tanlang.</p></div>`}`;
+}
+
+function toplamQosh(){
+  amal({action:'addToplam', sinf:$('ts-sinf').value, fan:$('ts-fan').value, nom:$('ts-nom').value.trim()});
+}
+function toplamTanla(id){ F.toplam = id; render(); }
+function toplamOchir(id){ if(confirm("To'plamni o'chirasizmi?")) amal({action:'delToplam', id:id}); }
+function savolKochir(idx){
+  const id = D.savollar[idx].id;
+  const t = $('mv'+idx).value;
+  if(!t) return toast("Mos to'plam yo'q. Avval to'plam yarating", 'err');
+  amal({action:'setSavolToplam', id:id, toplam:t});
+}
+function addSavol(){
+  if(!F.toplam) return toast("Avval to'plamni tanlang", 'err');
+  const v = [1,2,3,4].map(n=>$('m-v'+n).value.trim()).filter(x=>x!=='');
+  amal({action:'addSavol', toplam: F.toplam, s: $('m-s').value.trim(), v: v, togri: Number($('m-t').value)});
+}
+function delSavol(id){ if(confirm("Savolni o'chirasizmi?")) amal({action:'delSavol', id: id}); }
+
+async function faylTanla(input){
+  const f = input.files[0];
+  if(!f) return;
+  try{
+    const zip = await JSZip.loadAsync(f);
+    const xml = await zip.file('word/document.xml').async('string');
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const lines = [...doc.getElementsByTagNameNS('*','p')]
+      .map(p => [...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent).join('').trim())
+      .filter(x => x);
+    const res = parseSavollar(lines);
+    importItems = res.items;
+    $('imp-natija').innerHTML = `<p><b>${res.items.length}</b> ta savol topildi.</p>` +
+      (res.xatolar.length ? `<p class="bad">Xatolar (bu savollar o'tkazib yuboriladi):<br>${res.xatolar.map(esc).join('<br>')}</p>` : '');
+  }catch(e){
+    importItems = [];
+    toast(".docx faylni o'qib bo'lmadi. Word (.docx) formatini tekshiring.", 'err');
+  }
+}
+
+function parseSavollar(lines){
+  const items = [], xatolar = [];
+  let cur = null;
+  const yakun = () => {
+    const q = cur; cur = null;
+    if(!q || q.bad) return;
+    if(!q.s){ xatolar.push(`${q.no}-savol: savol matni yo'q`); return; }
+    if(q.v.length < 2){ xatolar.push(`${q.no}-savol: kamida 2 ta variant kerak`); return; }
+    if(!q.togri){ xatolar.push(`${q.no}-savol: to'g'ri javob belgilanmagan`); return; }
+    items.push({s:q.s, v:q.v, togri:q.togri});
+  };
+  lines.forEach(line => {
+    let m;
+    if((m = line.match(/^(\d+)[.)]\s+(.+)$/))){
+      yakun();
+      cur = {no: m[1], s: m[2].trim(), v: [], togri: null, bad: false};
+      return;
+    }
+    if(!cur) return;
+    if((m = line.match(/^(\*?)\s*([A-Da-d])[).]\s*(.+)$/))){
+      const idx = m[2].toUpperCase().charCodeAt(0) - 65;
+      if(idx !== cur.v.length){
+        xatolar.push(`${cur.no}-savol: variantlar A, B, C, D tartibida bo'lishi kerak`);
+        cur.bad = true; return;
+      }
+      cur.v.push(m[3].trim());
+      if(m[1] === '*') cur.togri = cur.v.length;
+      return;
+    }
+    if((m = line.match(/^(Javob|Javobi|Answer)\s*[:\-]\s*([A-Da-d])/i))){
+      cur.togri = m[2].toUpperCase().charCodeAt(0) - 65 + 1;
+      return;
+    }
+    if(cur.v.length === 0) cur.s += ' ' + line;
+  });
+  yakun();
+  return {items, xatolar};
+}
+
+async function importSaqla(){
+  if(!F.toplam) return toast("Avval to'plamni tanlang", 'err');
+  if(!importItems.length) return toast('Avval .docx fayl tanlang', 'err');
+  try{
+    const r = await api({action:'addSavollar', toplam: F.toplam, items: importItems});
+    if(!r.ok) return toast(r.xato, 'err');
+    toast(`${r.count} ta savol qo'shildi`);
+    if(r.xatolar && r.xatolar.length) alert('Xatolar:\n' + r.xatolar.join('\n'));
+    importItems = [];
+    await yangila();
+  }catch(e){ toast("Server bilan aloqa yo'q", 'err'); }
+}
+
+// ---------- Natijalar ----------
+// ---------- Natijalar ----------
+function sessNom(sid){
+  const s = D.sessiyalar.find(x=>x.id===sid);
+  return s ? s.nom : '—';
+}
+
+function natijalarTab(){
+  const list = D.natijalar.filter(n=>!F.natSinf || n.sinf===F.natSinf).sort((a,b)=>b.vaqt.localeCompare(a.vaqt));
+  return `<div class="card"><h2>Natijalar</h2>
+    <select onchange="F.natSinf=this.value;render()">${opts(D.sinflar, F.natSinf, 'Barcha sinflar')}</select>
+    <p class="muted">Jami: ${list.length}</p>
+    <table><tr><th>Vaqt</th><th>Sinf</th><th>Ism familiya</th><th>Fan</th><th>Test</th><th class="c">To'g'ri</th><th class="c">Foiz</th></tr>
+    ${list.map(n=>`<tr><td>${esc(n.vaqt)}</td><td>${esc(n.sinf)}</td><td>${esc(n.ism)}</td><td>${esc(n.fan)}</td>
+      <td>${esc(sessNom(n.sid))}</td><td class="c">${n.togri}/${n.jami}</td><td class="c"><b>${n.foiz}%</b></td></tr>`).join('')
+      || '<tr><td colspan="7" class="muted">Natija yo\'q</td></tr>'}
+    </table></div>`;
+}
+
+// ---------- Hisobot ----------
+function strelka(v){
+  if(v === null || v === undefined) return '<span class="muted">—</span>';
+  if(v > 0) return `<span class="up">▲ +${v}%</span>`;
+  if(v < 0) return `<span class="down">▼ ${v}%</span>`;
+  return '<span class="muted">○ 0%</span>';
+}
+
+// O'quvchining barcha testlari, fan bo'yicha oldingi testga nisbatan farq bilan
+function hisobot(sinf, ism){
+  const items = D.natijalar.filter(n=>n.sinf===sinf && norm(n.ism)===norm(ism)).sort((a,b)=>a.vaqt.localeCompare(b.vaqt));
+  const oldi = {};
+  const rows = items.map(n=>{
+    const prev = oldi[n.fan];
+    oldi[n.fan] = n.foiz;
+    return Object.assign({}, n, {test: sessNom(n.sid), farq: prev === undefined ? null : n.foiz - prev});
+  });
+  const fanlar = [...new Set(rows.map(r=>r.fan))];
+  const yakun = fanlar.map(f=>{
+    const a = rows.filter(r=>r.fan===f);
+    const first = a[0].foiz, last = a[a.length-1].foiz;
+    return {fan: f, soni: a.length, first, last, jami: a.length > 1 ? last - first : null, oxirgi: a.length > 1 ? a[a.length-1].farq : null};
+  });
+  return {rows, yakun};
+}
+
+function hisobotJadval(d){
+  return `<table><tr><th>Sana</th><th>Fan</th><th>Test</th><th>Natija</th><th class="c">Oldingi testga nisbatan</th></tr>
+  ${d.rows.map(r=>`<tr><td>${esc(r.vaqt.slice(0,10))}</td><td>${esc(r.fan)}</td><td>${esc(r.test)}</td>
+    <td><div class="pc">${r.foiz}% <span class="muted">(${r.togri}/${r.jami})</span></div>
+      <div class="bar"><span style="width:${r.foiz}%"></span></div></td>
+    <td class="c">${strelka(r.farq)}</td></tr>`).join('')}</table>`;
+}
+
+function yakunJadval(d){
+  return `<table><tr><th>Fan</th><th class="c">Testlar</th><th class="c">Birinchi</th><th class="c">Oxirgi</th><th class="c">Umumiy o'zgarish</th><th class="c">Oxirgi testda</th></tr>
+  ${d.yakun.map(y=>`<tr><td><b>${esc(y.fan)}</b></td><td class="c">${y.soni}</td>
+    <td class="c">${y.first}%</td><td class="c">${y.last}%</td>
+    <td class="c">${y.jami === null ? '<span class="muted">bitta test</span>' : strelka(y.jami)}</td>
+    <td class="c">${strelka(y.oxirgi)}</td></tr>`).join('')}</table>`;
+}
+
+function xulosa(d){
+  const ya = [], pa = [], ty = [];
+  d.yakun.forEach(y=>{
+    if(y.jami === null) return;
+    const s = `<li><b>${esc(y.fan)}</b>: ${y.first}% → ${y.last}% (${y.jami > 0 ? '+' : ''}${y.jami}%)</li>`;
+    if(y.jami > 0) ya.push(s);
+    else if(y.jami < 0) pa.push(s);
+    else ty.push(s);
+  });
+  if(!ya.length && !pa.length && !ty.length){
+    return '<p class="muted">Kamida ikkita test bo\'lgach, fanlar bo\'yicha o\'zgarish shu yerda ko\'rinadi.</p>';
+  }
+  let h = '';
+  if(ya.length) h += `<h3 class="ok">Yaxshilanish</h3><ul>${ya.join('')}</ul>`;
+  if(pa.length) h += `<h3 class="bad">Pasayish (e'tibor talab qiladi)</h3><ul>${pa.join('')}</ul>`;
+  if(ty.length) h += `<h3>O'zgarishsiz</h3><ul>${ty.join('')}</ul>`;
+  return h;
+}
+
+function hisobotTab(){
+  const ismlar = [...new Set(D.natijalar.filter(n=>!F.hSinf || n.sinf===F.hSinf).map(n=>n.ism))]
+    .sort((a,b)=>a.localeCompare(b,'uz'));
+  let kor = '<p class="muted">Sinf va o\'quvchini tanlang.</p>';
+  if(F.hSinf && F.hIsm){
+    const d = hisobot(F.hSinf, F.hIsm);
+    kor = d.rows.length
+      ? `${hisobotJadval(d)}<h3>Fanlar bo'yicha yakun</h3>${yakunJadval(d)}<h3>Xulosa</h3>${xulosa(d)}
+         <button class="org" onclick="hisobotChop()">PDF hisobot (chop etish)</button>`
+      : '<p class="muted">Bu o\'quvchida hali natija yo\'q.</p>';
+  }
+  return `<div class="card"><h2>Ota-onalar uchun hisobot</h2>
+    <div class="hint">Har bir yangi test shu hisobotga qo'shiladi. "O'zgarish" ustunida o'quvchining shu fandagi oldingi testga nisbatan o'sishi yoki pasayishi ko'rsatiladi.</div>
+    <div class="row2">
+      <select onchange="F.hSinf=this.value;F.hIsm='';render()">${opts(D.sinflar, F.hSinf, 'Sinfni tanlang')}</select>
+      <select onchange="F.hIsm=this.value;render()">${opts(ismlar, F.hIsm, "O'quvchini tanlang")}</select>
+    </div>
+    ${F.hSinf ? `<button class="org" onclick="hisobotBarchaChop()">Sinfning barcha o'quvchilari hisoboti (bitta PDF)</button> <button class="org" onclick="hisobotZip()">Har bir o'quvchi — alohida PDF (ZIP)</button>` : ''}
+    ${kor}
+  </div>`;
+}
+
+const PCSS = `
+  @page{size:A4;margin:12mm}
+  body{font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#1d2433;margin:24px;font-size:13px}
+  header{display:flex;align-items:center;gap:16px;border-bottom:4px solid #f58b2c;padding-bottom:10px}
+  header img{height:56px}
+  h1{color:#1f4689;font-size:20px;margin:0}
+  h2{color:#1f4689;font-size:16px;margin:18px 0 8px}
+  h3{font-size:14px;margin:12px 0 4px}
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0;background:#f2f5fb;padding:12px;border-radius:8px}
+  table{width:100%;border-collapse:collapse}
+  th{background:#1f4689;color:#fff;padding:7px;text-align:left}
+  td{border-bottom:1px solid #e2e7f1;padding:7px}
+  th.c,td.c{text-align:center}
+  .pc{font-weight:700;color:#1f4689}
+  .bar{height:8px;background:#e6ebf5;border-radius:99px;overflow:hidden;margin-top:3px}
+  .bar span{display:block;height:100%;background:#1f4689}
+  .up{color:#15803d;font-weight:700}
+  .down{color:#dc2626;font-weight:700}
+  .ok{color:#15803d}
+  .bad{color:#dc2626}
+  .muted{color:#6b7385;font-size:12px}
+  .kod{font-family:monospace;font-size:18px;letter-spacing:2px;color:#1f4689}
+  .no-print button{background:#1f4689;color:#fff;border:none;padding:10px 18px;border-radius:8px;font-size:15px;cursor:pointer;margin-bottom:14px}
+  @media print{.no-print{display:none} body{margin:0}}
+`;
+
+// Bitta o'quvchining hisobot sahifasi (bir nechta o'quvchi uchun ishlatiladi)
+function hisobotSahifa(sinf, ism){
+  const d = hisobot(sinf, ism);
+  const sana = new Date().toLocaleDateString('uz-UZ');
+  if(!d.rows.length){
+    return `<section class="sahifa"><header><img src="${LOGO}" alt=""><div><h1>O'quvchi natijalari hisoboti</h1><div class="muted">Salam International School</div></div></header>
+      <div class="info"><div><b>O'quvchi:</b> ${esc(ism)}</div><div><b>Sinf:</b> ${esc(sinf)}</div></div>
+      <p class="muted">Bu o'quvchida hali natija yo'q.</p></section>`;
+  }
+  return `<section class="sahifa"><header><img src="${LOGO}" alt=""><div><h1>O'quvchi natijalari hisoboti</h1><div class="muted">Salam International School</div></div></header>
+    <div class="info">
+      <div><b>O'quvchi:</b> ${esc(ism)}</div><div><b>Sinf:</b> ${esc(sinf)}</div>
+      <div><b>Testlar soni:</b> ${d.rows.length}</div><div><b>Sana:</b> ${sana}</div>
+    </div>
+    <h2>Testlar natijalari</h2>${hisobotJadval(d)}
+    <h2>Fanlar bo'yicha yakun</h2>${yakunJadval(d)}
+    <h2>Xulosa</h2>${xulosa(d)}
+  </section>`;
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function faylNomi(s){ return String(s).replace(/[\\/:*?"<>|]/g,'').trim(); }
+
+// Sinfdagi har bir o'quvchi uchun alohida PDF, hammasi bitta ZIP faylda
+async function hisobotZip(){
+  const sinf = F.hSinf;
+  if(!sinf) return toast('Avval sinfni tanlang', 'err');
+  const ismlar = [...new Set(D.natijalar.filter(n=>n.sinf===sinf).map(n=>n.ism))]
+    .sort((a,b)=>a.localeCompare(b,'uz'));
+  if(!ismlar.length) return toast("Bu sinfda natija yo'q", 'err');
+  if(typeof html2pdf === 'undefined' || typeof JSZip === 'undefined'){
+    return toast("PDF kutubxonasi yuklanmadi. Internet aloqasini tekshiring", 'err');
+  }
+  const holat = document.createElement('div');
+  holat.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f4689;color:#fff;padding:12px 22px;border-radius:10px;z-index:9999;font-weight:600';
+  document.body.appendChild(holat);
+  const zip = new JSZip();
+  const papka = zip.folder(faylNomi(sinf));
+  try{
+    for(let i = 0; i < ismlar.length; i++){
+      const ism = ismlar[i];
+      holat.textContent = `PDF tayyorlanmoqda: ${i+1} / ${ismlar.length}`;
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:800px;height:1100px;border:0';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentDocument;
+      doc.open();
+      doc.write(`<!DOCTYPE html><html lang="uz"><head><meta charset="UTF-8"><style>${PCSS}</style></head><body style="background:#fff">${hisobotSahifa(sinf, ism)}</body></html>`);
+      doc.close();
+      await sleep(400);
+      const blob = await html2pdf().set({
+        margin: 10,
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+      }).from(doc.body).outputPdf('blob');
+      papka.file(`${faylNomi(ism)}.pdf`, blob);
+      iframe.remove();
+    }
+    holat.textContent = 'ZIP fayl tayyorlanmoqda...';
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(zipBlob);
+    a.download = `${faylNomi(sinf)}_hisobotlar.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(`${ismlar.length} ta o'quvchi hisoboti tayyor`);
+  }catch(e){
+    toast('PDF tayyorlashda xatolik: ' + e.message, 'err');
+  }finally{
+    holat.remove();
+    document.querySelectorAll('iframe').forEach(f=>{ if(f.style.left === '-10000px') f.remove(); });
+  }
+}
+
+// Sinfdagi barcha o'quvchilar hisoboti: bitta fayl, har bir o'quvchi alohida sahifada
+function hisobotBarchaChop(){
+  const sinf = F.hSinf;
+  if(!sinf) return toast('Avval sinfni tanlang', 'err');
+  const ismlar = [...new Set(D.natijalar.filter(n=>n.sinf===sinf).map(n=>n.ism))]
+    .sort((a,b)=>a.localeCompare(b,'uz'));
+  if(!ismlar.length) return toast("Bu sinfda natija yo'q", 'err');
+  const w = window.open('', '_blank');
+  if(!w){ toast('Brauzer yangi oynaga ruxsat bermadi', 'err'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="uz"><head><meta charset="UTF-8">
+  <title>${esc(sinf)} — barcha o'quvchilar hisoboti</title>
+  <style>${PCSS}
+    .sahifa{page-break-after:always}
+    .sahifa:last-child{page-break-after:auto}
+  </style></head><body>
+  <div class="no-print"><button onclick="window.print()">Chop etish / PDF sifatida saqlash (${ismlar.length} ta o'quvchi)</button></div>
+  ${ismlar.map(ism=>hisobotSahifa(sinf, ism)).join('')}
+  </body></html>`);
+  w.document.close();
+}
+
+function hisobotChop(){
+  const d = hisobot(F.hSinf, F.hIsm);
+  const w = window.open('', '_blank');
+  if(!w){ toast('Brauzer yangi oynaga ruxsat bermadi', 'err'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="uz"><head><meta charset="UTF-8">
+  <title>Hisobot — ${esc(F.hIsm)}</title><style>${PCSS}</style></head><body>
+  <div class="no-print"><button onclick="window.print()">Chop etish / PDF sifatida saqlash</button></div>
+  <header><img src="${LOGO}" alt=""><div><h1>O'quvchi natijalari hisoboti</h1><div class="muted">Salam International School</div></div></header>
+  <div class="info">
+    <div><b>O'quvchi:</b> ${esc(F.hIsm)}</div><div><b>Sinf:</b> ${esc(F.hSinf)}</div>
+    <div><b>Testlar soni:</b> ${d.rows.length}</div><div><b>Sana:</b> ${new Date().toLocaleDateString('uz-UZ')}</div>
+  </div>
+  <h2>Testlar natijalari</h2>${hisobotJadval(d)}
+  <h2>Fanlar bo'yicha yakun</h2>${yakunJadval(d)}
+  <h2>Xulosa</h2>${xulosa(d)}
+  <p class="muted">Hisobot test natijalari asosida avtomatik tayyorlangan.</p>
+  </body></html>`);
+  w.document.close();
+}
+
+// ---------- O'ng panel: eng yaxshilar ----------
+function topFan(sinf, fan){
+  const g = {};
+  D.natijalar.filter(n=>n.sinf===sinf && n.fan===fan).forEach(n=>{ (g[n.ism] = g[n.ism] || []).push(n.foiz); });
+  return Object.keys(g)
+    .map(ism=>({ism, avg: Math.round(g[ism].reduce((a,b)=>a+b,0) / g[ism].length)}))
+    .sort((a,b)=>b.avg - a.avg).slice(0,3);
+}
+
+function topHtml(){
+  if(!D.sinflar.length) return `<div class="card"><h2>Eng yaxshilar</h2><p class="muted">Sinf qo'shilmagan</p></div>`;
+  if(!D.sinflar.includes(TOPSINF)) TOPSINF = D.sinflar[0];
+  const fanlar = [...new Set(D.natijalar.filter(n=>n.sinf===TOPSINF).map(n=>n.fan))];
+  return `<div class="card"><h2>Eng yaxshilar</h2>
+    <select onchange="TOPSINF=this.value;render()">${D.sinflar.map(c=>`<option ${c===TOPSINF?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <div class="muted" style="margin:6px 0">Har bir fan bo'yicha o'rtacha foiz</div>
+    ${fanlar.map(f=>{
+      const top = topFan(TOPSINF, f);
+      return `<div class="tf"><b>${esc(f)}</b>
+        ${top.map((p,i)=>`<div class="pl"><span class="rk r${i+1}">${i+1}</span>
+          <span class="pn">${esc(p.ism)}</span><span class="pp">${p.avg}%</span></div>`).join('')}
+      </div>`;
+    }).join('') || '<p class="muted">Hali natija yo\'q</p>'}
+  </div>`;
+}
+
+init();
+</script>
+</body>
+</html>
